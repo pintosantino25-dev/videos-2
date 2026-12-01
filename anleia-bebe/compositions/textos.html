@@ -1,0 +1,32 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; }
+    .tx { position: absolute; left: 120px; top: 310px; width: 860px; font-family: "Inter"; color: #f4f4f5; text-shadow: 0 4px 28px rgba(0, 0, 0, 0.6); }
+    .big { display: block; font-weight: 900; font-size: 104px; line-height: 1; letter-spacing: -0.035em; }
+    .w { display: inline-block; }
+    .ctr { position: absolute; left: 0; width: 1008px; text-align: center; font-family: "Inter"; text-shadow: 0 3px 22px rgba(0, 0, 0, 0.75); }
+    #tx-prox { top: 770px; font-weight: 900; font-size: 58px; letter-spacing: 0.16em; padding-left: 0.16em; color: #f4f4f5; }
+    #tx-seg { top: 856px; font-weight: 600; font-size: 40px; letter-spacing: -0.01em; color: #d4d4d8; }
+    .pc { display: inline-block; }
+  </style>
+  <div id="root" data-composition-id="textos" data-width="1080" data-height="1920">
+    <div id="tx-1" class="tx"><span class="big">¿Ya llega?</span></div>
+    <div id="tx-2" class="tx"><span class="big"><span class="w">¿Y</span> <span class="w">ahora?</span></span></div>
+    <div id="tx-prox" class="ctr"><span class="pc">P</span><span class="pc">R</span><span class="pc">Ó</span><span class="pc">X</span><span class="pc">I</span><span class="pc">M</span><span class="pc">A</span><span class="pc">M</span><span class="pc">E</span><span class="pc">N</span><span class="pc">T</span><span class="pc">E</span></div>
+    <div id="tx-seg" class="ctr"><span class="w">Seguinos</span> <span class="w">para</span> <span class="w">enterarte</span> <span class="w">primero</span></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const out = (sel, t) => tl.fromTo(sel, { opacity: 1, filter: "blur(0px)" },
+      { opacity: 0, filter: "blur(8px)", duration: 0.2, ease: "power2.in", immediateRender: false }, t);
+    out("#tx-1", 2.45);
+    tl.fromTo("#tx-2 .w", { opacity: 0, scale: 1.3, transformOrigin: "0% 60%" },
+      { opacity: 1, scale: 1, duration: 0.22, ease: "back.out(2)", stagger: 0.09 }, 2.7);
+    out("#tx-2", 4.4);
+    tl.fromTo("#tx-prox .pc", { opacity: 0, filter: "blur(6px)" },
+      { opacity: 1, filter: "blur(0px)", duration: 0.14, ease: "power2.out", stagger: 0.05 }, 9.2);
+    tl.fromTo("#tx-seg .w", { opacity: 0, filter: "blur(10px)" },
+      { opacity: 1, filter: "blur(0px)", duration: 0.16, ease: "power4.out", stagger: 0.08 }, 10.3);
+    window.__timelines["textos"] = tl;
+  </script>
+</template>
