@@ -1,0 +1,64 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; }
+    .tx { position: absolute; left: 120px; top: 320px; width: 860px; font-family: "Inter"; color: #f4f4f5; text-shadow: 0 4px 28px rgba(0, 0, 0, 0.55); }
+    .big { display: block; font-weight: 900; font-size: 104px; line-height: 1; letter-spacing: -0.035em; }
+    .mid { display: block; font-weight: 600; font-size: 60px; line-height: 1.1; letter-spacing: -0.02em; color: #a1a1aa; margin-top: 14px; }
+    .w { display: inline-block; }
+    .ctr { position: absolute; left: 0; width: 1008px; text-align: center; font-family: "Inter"; }
+    #tx-wm { top: 360px; font-weight: 900; font-size: 196px; line-height: 1; letter-spacing: -0.02em; }
+    .ch {
+      display: inline-block;
+      color: transparent;
+      background-image: linear-gradient(110deg, #5f6166 0%, #d6d7da 20%, #8b8d92 31%, #ffffff 44%, #a4a6ab 55%, #eceef0 70%, #7a7c81 84%, #c9cacd 100%);
+      background-size: 260% 100%;
+      background-position: 100% 0%;
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+    #tx-sub { top: 585px; font-weight: 600; font-size: 28px; letter-spacing: 0.5em; padding-left: 0.5em; color: #a1a1aa; }
+    #tx-prox { top: 680px; font-weight: 900; font-size: 58px; letter-spacing: 0.16em; padding-left: 0.16em; color: #f4f4f5; }
+    #tx-seg { top: 768px; font-weight: 500; font-size: 40px; letter-spacing: -0.01em; color: #a1a1aa; }
+    .pc { display: inline-block; }
+  </style>
+  <div id="root" data-composition-id="textos" data-width="1080" data-height="1920">
+    <div id="tx-1" class="tx"><span class="big">¿Qué hay adentro?</span></div>
+    <div id="tx-2" class="tx">
+      <span class="big">Algo nuevo</span>
+      <span class="mid"><span class="w">está</span> <span class="w">por</span> <span class="w">llegar.</span></span>
+    </div>
+    <div id="tx-3" class="tx"><span class="big"><span class="w">¡Todavía</span> <span class="w">no!</span></span></div>
+    <div id="tx-wm" class="ctr"><span class="ch">A</span><span class="ch">N</span><span class="ch">L</span><span class="ch">E</span><span class="ch">I</span><span class="ch">A</span></div>
+    <div id="tx-sub" class="ctr">MARCA FAMILIAR</div>
+    <div id="tx-prox" class="ctr"><span class="pc">P</span><span class="pc">R</span><span class="pc">Ó</span><span class="pc">X</span><span class="pc">I</span><span class="pc">M</span><span class="pc">A</span><span class="pc">M</span><span class="pc">E</span><span class="pc">N</span><span class="pc">T</span><span class="pc">E</span></div>
+    <div id="tx-seg" class="ctr"><span class="w">Seguinos</span> <span class="w">para</span> <span class="w">enterarte</span> <span class="w">primero</span></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const inW = (sel, t) => tl.fromTo(sel, { opacity: 0, filter: "blur(10px)" },
+      { opacity: 1, filter: "blur(0px)", duration: 0.16, ease: "power4.out", stagger: 0.08 }, t);
+    const out = (sel, t) => tl.fromTo(sel, { opacity: 1, filter: "blur(0px)" },
+      { opacity: 0, filter: "blur(8px)", duration: 0.2, ease: "power2.in", immediateRender: false }, t);
+
+    // 1 · en el frame 0 (miniatura)
+    out("#tx-1", 2.3);
+    // 2 · mientras se abre la tapa
+    tl.fromTo("#tx-2 .big", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.18, ease: "power4.out" }, 5.4);
+    inW("#tx-2 .mid .w", 5.75);
+    out("#tx-2", 7.85);
+    // 3 · el portazo
+    tl.fromTo("#tx-3 .w", { opacity: 0, scale: 1.35, transformOrigin: "0% 60%" },
+      { opacity: 1, scale: 1, duration: 0.22, ease: "back.out(2)", stagger: 0.09 }, 8.12);
+    out("#tx-3", 10.05);
+    // Cierre
+    tl.fromTo("#tx-wm .ch", { opacity: 0, y: 40, filter: "blur(8px)" },
+      { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.35, ease: "expo.out", stagger: 0.06 }, 12.2);
+    tl.fromTo("#tx-wm .ch", { backgroundPosition: "100% 0%" },
+      { backgroundPosition: "0% 0%", duration: 1.0, ease: "power2.inOut", stagger: 0.06, immediateRender: false }, 12.7);
+    tl.fromTo("#tx-sub", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.35, ease: "power2.out" }, 12.9);
+    tl.fromTo("#tx-prox .pc", { opacity: 0, filter: "blur(6px)" },
+      { opacity: 1, filter: "blur(0px)", duration: 0.14, ease: "power2.out", stagger: 0.05 }, 13.4);
+    inW("#tx-seg .w", 14.5);
+    window.__timelines["textos"] = tl;
+  </script>
+</template>

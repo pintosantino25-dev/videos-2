@@ -1,0 +1,221 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #101015; }
+    #caja-cv { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+    /* viñeta suave sobre el estudio */
+    #caja-vig {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 820px 1250px at 50% 52%, rgba(16, 16, 21, 0) 55%, rgba(8, 8, 11, 0.75) 100%);
+    }
+  </style>
+  <div id="root" data-composition-id="caja" data-width="1080" data-height="1920">
+    <canvas id="caja-cv" width="1080" height="1920"></canvas>
+    <div id="caja-vig"></div>
+  </div>
+  <script>
+    (function () {
+      const W = 1080, H = 1920;
+      // ---------- tracks: [[t, valor, ease]] — ease del tramo que llega a esa clave ----------
+      const E = {
+        lin: (x) => x,
+        io: (x) => x * x * (3 - 2 * x),
+        o: (x) => 1 - Math.pow(1 - x, 3),
+        i: (x) => x * x * x,
+      };
+      const track = (keys) => (t) => {
+        if (t <= keys[0][0]) return keys[0][1];
+        for (let k = 1; k < keys.length; k++) {
+          const [t1, v1, e] = keys[k];
+          const [t0, v0] = keys[k - 1];
+          if (t <= t1) {
+            const p = t1 === t0 ? 1 : (t - t0) / (t1 - t0);
+            return v0 + (v1 - v0) * E[e || "io"](p);
+          }
+        }
+        return keys[keys.length - 1][1];
+      };
+
+      // Tapa (radianes abiertos)
+      const lid = track([[0, 0], [0.3, 0], [0.38, 0.16, "o"], [0.52, 0, "i"], [0.9, 0], [0.97, 0.12, "o"], [1.1, 0, "i"],
+        [1.5, 0], [1.57, 0.22, "o"], [1.74, 0, "i"], [5.0, 0], [5.2, -0.03, "io"], [6.05, 2.35, "o"], [6.3, 2.25, "io"],
+        [7.95, 2.25], [8.09, 0, "i"], [8.15, 0.05, "o"], [8.22, 0, "i"]]);
+      // Squash (1 = normal)
+      const sq = track([[0, 1], [0.45, 1], [0.52, 0.94, "o"], [0.62, 1, "io"], [1.05, 1], [1.1, 0.96, "o"], [1.2, 1, "io"],
+        [1.68, 1], [1.74, 0.93, "o"], [1.86, 1, "io"], [2.4, 1], [2.48, 0.93, "o"], [2.6, 1.05, "o"], [2.75, 1, "io"],
+        [4.2, 1], [4.38, 0.82, "o"], [4.5, 1.12, "o"], [4.75, 1, "io"], [4.95, 1.05], [5.02, 0.86, "o"], [5.2, 1.03, "o"], [5.32, 1, "io"],
+        [8.05, 1], [8.12, 0.88, "o"], [8.3, 1.03, "o"], [8.42, 1, "io"],
+        [13.3, 1], [13.45, 0.85, "o"], [13.55, 1.1, "o"], [13.8, 1, "io"], [14.0, 1.04], [14.07, 0.88, "o"], [14.25, 1.02, "o"], [14.35, 1, "io"]]);
+      const hop = track([[0, 0], [4.45, 0], [4.73, 0.55, "o"], [5.0, 0, "i"], [13.55, 0], [13.8, 0.4, "o"], [14.05, 0, "i"]]);
+      const turn = track([[0, 0.38], [4.3, 0.38], [4.95, 0, "io"], [8.4, 0], [8.52, 0.28, "o"], [8.7, -0.25, "io"], [8.88, 0.18, "io"],
+        [9.05, -0.1, "io"], [9.2, 0.04, "io"], [9.35, 0, "io"], [11.4, 0], [12.6, 0.24, "io"]]);
+      // Ojos: apertura (y), por ojo para el guiño
+      const eyeBoth = [[0, 0.07], [2.48, 0.07], [2.6, 1.2, "o"], [2.75, 1, "io"], [3.6, 1], [3.65, 0.07, "i"], [3.72, 1, "o"],
+        [6.0, 1], [6.2, 1.22, "o"], [7.9, 1.22], [7.98, 1.35, "o"], [8.2, 0.48, "io"], [9.6, 0.48], [9.8, 1, "o"]];
+      const blinkEnd = [[15.8, 1], [15.85, 0.07, "i"], [15.92, 1, "o"]];
+      const eyeL = track([...eyeBoth, ...blinkEnd]);
+      const eyeR = track([...eyeBoth, [10.2, 1], [10.3, 0.07, "i"], [10.65, 0.07], [10.75, 1, "o"], ...blinkEnd]);
+      const eyeSize = track([[0, 1], [7.9, 1], [7.98, 1.15, "o"], [8.2, 1, "io"]]);
+      const lookX = track([[0, 0], [2.75, 0], [3.0, -0.8, "io"], [3.4, -0.8], [3.55, 0.8, "io"], [3.9, 0.8], [4.05, 0, "io"]]);
+      const lookY = track([[0, 0], [6.0, 0], [6.3, 0.9, "io"], [7.85, 0.9], [7.92, 0, "o"]]);
+      const mouth = track([[0, 0.6], [2.5, 0.6], [2.65, 1, "o"], [6.0, 1], [6.2, 1.5, "o"], [7.95, 1.5], [8.05, 0.25, "o"],
+        [9.6, 0.25], [9.75, 1.45, "o"], [11.0, 1.1, "io"]]);
+      // Cámara
+      const camZ = track([[0, 7.6], [4.0, 7.2, "io"], [5.4, 7.2], [6.3, 7.8, "io"], [7.95, 7.6, "io"], [8.6, 6.9, "io"], [11.4, 7.0, "io"], [12.7, 10.5, "io"], [17.5, 10.8, "lin"]]);
+      const camY = track([[0, 1.5], [5.4, 1.5], [6.3, 2.6, "io"], [7.95, 2.7, "io"], [8.6, 1.6, "io"], [11.4, 1.6], [12.7, 2.6, "io"]]);
+      const camX = track([[0, 0.5], [7.9, 0.2, "io"], [11.4, 0.1, "io"], [12.7, 0, "io"]]);
+      const lookAtY = track([[0, 1.12], [5.4, 1.12], [6.3, 1.25, "io"], [7.95, 1.25], [8.6, 1.12, "io"], [11.4, 1.12], [12.7, 1.9, "io"]]);
+
+      // ---------- escena ----------
+      const canvas = document.getElementById("caja-cv");
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+      renderer.setPixelRatio(1);
+      renderer.setSize(W, H, false);
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.05;
+
+      const scene = new THREE.Scene();
+      const BG = 0x101015;
+      scene.background = new THREE.Color(BG);
+      scene.fog = new THREE.Fog(BG, 9, 19);
+      const camera = new THREE.PerspectiveCamera(30, W / H, 0.1, 60);
+
+      // Entorno para el cromo: tiras de luz suaves
+      const env = new THREE.Scene();
+      env.background = new THREE.Color(0x050507);
+      const strip = (w, h, x, y, z, ry, c) => {
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide }));
+        m.position.set(x, y, z); m.rotation.y = ry; env.add(m);
+      };
+      strip(6, 1.2, 0, 4, 6, Math.PI, 0xffffff);
+      strip(1.2, 8, -7, 2, 0, Math.PI / 2, 0xd8e4ff);
+      strip(1.0, 8, 7, 2, -2, -Math.PI / 2, 0xffe9cf);
+      strip(10, 0.6, 0, 7, 0, 0, 0x9a9aa2);
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      scene.environment = pmrem.fromScene(env, 0.04).texture;
+
+      // Luces: key cálida, rim fría, pool cenital
+      scene.add(new THREE.HemisphereLight(0x8890a8, 0x0a0a0c, 0.22));
+      const key = new THREE.DirectionalLight(0xffe4c4, 1.0); key.position.set(-3, 4, 5); scene.add(key);
+      const rim = new THREE.DirectionalLight(0xbcd2ff, 1.8); rim.position.set(3.5, 3, -4); scene.add(rim);
+      const spot = new THREE.SpotLight(0xfff0de, 0.7, 0, 0.36, 1, 0); spot.position.set(0, 9, 2.5); spot.target.position.set(0, 0, 0);
+      scene.add(spot); scene.add(spot.target);
+
+      // Piso (barrido de estudio)
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({ color: 0x18181d, roughness: 0.95 }));
+      floor.rotation.x = -Math.PI / 2; scene.add(floor);
+
+      // Sombra de contacto (textura radial)
+      const sc = document.createElement("canvas"); sc.width = sc.height = 256;
+      const g = sc.getContext("2d"); const gr = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+      gr.addColorStop(0, "rgba(0,0,0,0.85)"); gr.addColorStop(0.45, "rgba(0,0,0,0.45)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+      const shadow = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 2.5),
+        new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false }));
+      shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.003; scene.add(shadow);
+
+      // Caja redondeada
+      const rbox = (w, h, d, r) => {
+        const s = new THREE.Shape(); const x = -(w / 2 - r), y = -(h / 2 - r), iw = w - 2 * r, ih = h - 2 * r, cr = Math.min(r * 0.7, iw / 2, ih / 2);
+        s.moveTo(x + cr, y); s.lineTo(x + iw - cr, y); s.quadraticCurveTo(x + iw, y, x + iw, y + cr);
+        s.lineTo(x + iw, y + ih - cr); s.quadraticCurveTo(x + iw, y + ih, x + iw - cr, y + ih);
+        s.lineTo(x + cr, y + ih); s.quadraticCurveTo(x, y + ih, x, y + ih - cr); s.lineTo(x, y + cr); s.quadraticCurveTo(x, y, x + cr, y);
+        const geo = new THREE.ExtrudeGeometry(s, { depth: d - 2 * r, bevelEnabled: true, bevelThickness: r, bevelSize: r, bevelSegments: 12, curveSegments: 24 });
+        geo.center(); geo.computeVertexNormals(); return geo;
+      };
+      const BW = 1.6, BH = 1.2, BD = 1.4, LH = 0.26;
+      const satin = new THREE.MeshPhysicalMaterial({ color: 0x0b0b0e, roughness: 0.55, metalness: 0, clearcoat: 0.45, clearcoatRoughness: 0.35, envMapIntensity: 0.55 });
+      const chrome = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: 0.2, envMapIntensity: 1.25 });
+
+      const char = new THREE.Group(); scene.add(char);
+      const squash = new THREE.Group(); char.add(squash);
+      const body = new THREE.Mesh(rbox(BW, BH, BD, 0.17), satin); body.position.y = BH / 2; squash.add(body);
+
+      // Interior cálido: se ve cuando se abre la tapa
+      const ic = document.createElement("canvas"); ic.width = ic.height = 256;
+      const ig = ic.getContext("2d"); const irg = ig.createRadialGradient(128, 128, 6, 128, 128, 150);
+      irg.addColorStop(0, "#fff6e0"); irg.addColorStop(0.35, "#ffd38f"); irg.addColorStop(0.75, "#a8611f"); irg.addColorStop(1, "#2a1606");
+      ig.fillStyle = irg; ig.fillRect(0, 0, 256, 256);
+      const itex = new THREE.CanvasTexture(ic); itex.encoding = THREE.sRGBEncoding;
+      const inner = new THREE.Mesh(new THREE.PlaneGeometry(BW - 0.3, BD - 0.3), new THREE.MeshBasicMaterial({ map: itex, toneMapped: false }));
+      inner.rotation.x = -Math.PI / 2; inner.position.y = BH + 0.002; squash.add(inner);
+      const innerLight = new THREE.PointLight(0xffc98a, 0, 1.0, 2); innerLight.position.set(0, BH + 0.25, 0.35); squash.add(innerLight);
+
+      // Tapa con bisagra atrás
+      const lidPivot = new THREE.Group(); lidPivot.position.set(0, BH - 0.02, -BD / 2 - 0.02); squash.add(lidPivot);
+      const lidMesh = new THREE.Mesh(rbox(BW + 0.08, LH, BD + 0.08, 0.1), satin); lidMesh.position.set(0, LH / 2, BD / 2 + 0.02); lidPivot.add(lidMesh);
+      // Forro interior de la tapa: mate, para que la tapa abierta no refleje el estudio
+      const liner = new THREE.Mesh(new THREE.PlaneGeometry(BW - 0.06, BD - 0.06),
+        new THREE.MeshStandardMaterial({ color: 0x0d0c0b, roughness: 1, metalness: 0, envMapIntensity: 0.05 }));
+      liner.rotation.x = Math.PI / 2; liner.position.set(0, -0.006, BD / 2 + 0.02); lidPivot.add(liner);
+      const tape = new THREE.Mesh(rbox(0.34, 0.05, BD + 0.12, 0.02), chrome); tape.position.set(0, LH + 0.005, BD / 2 + 0.02); lidPivot.add(tape);
+
+      // "ANLEIA" en el frente de la tapa (textura con la tipografía de la marca)
+      const tc = document.createElement("canvas"); tc.width = 1024; tc.height = 192;
+      const tex = new THREE.CanvasTexture(tc); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 8;
+      const drawMark = () => {
+        const c = tc.getContext("2d"); c.clearRect(0, 0, 1024, 192);
+        c.font = "900 150px Inter"; c.textAlign = "center"; c.textBaseline = "middle";
+        const lg = c.createLinearGradient(140, 20, 880, 170);
+        [[0, "#7c7e83"], [0.2, "#e9eaec"], [0.32, "#9a9ca1"], [0.46, "#ffffff"], [0.6, "#a9abb0"], [0.78, "#eff0f2"], [1, "#85878c"]].forEach(([o, col]) => lg.addColorStop(o, col));
+        c.fillStyle = lg; c.fillText("ANLEIA", 512, 104); tex.needsUpdate = true;
+      };
+      const mark = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.1875), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false }));
+      mark.position.set(0, LH / 2, BD + 0.065); lidPivot.add(mark);
+
+      // Cara
+      const face = new THREE.Group(); face.position.set(0, BH * 0.52, BD / 2 + 0.01); squash.add(face);
+      const white = new THREE.MeshPhysicalMaterial({ color: 0xf6f6f7, roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.1 });
+      const black = new THREE.MeshPhysicalMaterial({ color: 0x050506, roughness: 0.15, clearcoat: 1 });
+      const glint = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const mkEye = (x) => {
+        const grp = new THREE.Group(); grp.position.set(x, 0, 0); face.add(grp);
+        const ball = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), white); ball.scale.set(0.17, 0.215, 0.07); grp.add(ball);
+        const pupil = new THREE.Group(); grp.add(pupil);
+        const p = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), black); p.scale.set(0.085, 0.1, 0.03); p.position.z = 0.055; pupil.add(p);
+        const gl = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), glint); gl.scale.set(0.025, 0.025, 0.01); gl.position.set(0.03, 0.04, 0.085); pupil.add(gl);
+        return { grp, pupil };
+      };
+      const eL = mkEye(-0.34), eR = mkEye(0.34);
+      const mouthMesh = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.024, 10, 28, Math.PI), black);
+      mouthMesh.rotation.z = Math.PI; mouthMesh.position.set(0, -0.27, 0.01); face.add(mouthMesh);
+
+      function render(t) {
+        const s = sq(t);
+        squash.scale.set(1 / Math.sqrt(s), s * (1 + 0.012 * Math.sin(t * 2.3)), 1 / Math.sqrt(s));
+        char.position.y = hop(t);
+        char.rotation.y = turn(t);
+        const a = lid(t);
+        lidPivot.rotation.x = -Math.max(a, -0.05);
+        const open = Math.max(0, Math.min(1, a / 1.2));
+        innerLight.intensity = open * 2.6 + Math.max(0, a) * (t < 2 ? 9 : 0);
+        const ib = 0.15 + 0.85 * open; inner.material.color.setRGB(ib, ib, ib);
+        const es = eyeSize(t);
+        eL.grp.scale.set(es, es * eyeL(t), es); eR.grp.scale.set(es, es * eyeR(t), es);
+        const lx = lookX(t) * 0.06, ly = lookY(t) * 0.07;
+        eL.pupil.position.set(lx, ly, 0); eR.pupil.position.set(lx, ly, 0);
+        const m = mouth(t); mouthMesh.scale.set(1 + (m - 1) * 0.25, m, 1);
+        // sombra: más chica y suave en el aire
+        const hgt = char.position.y; const k = 1 - Math.min(0.5, hgt * 0.8);
+        shadow.scale.set(k, k, k); shadow.material.opacity = 0.35 + 0.65 * k;
+        // cámara + temblor del portazo
+        const shake = t > 8.07 && t < 8.4 ? Math.sin((t - 8.07) * 70) * 0.035 * (1 - (t - 8.07) / 0.33) : 0;
+        camera.position.set(camX(t) + shake, camY(t), camZ(t));
+        camera.lookAt(0, lookAtY(t) + shake * 0.5, 0);
+        renderer.render(scene, camera);
+      }
+
+      drawMark();
+      window.__hf = window.__hf || {};
+      window.__hf.buildReady = window.__hf.buildReady || {};
+      window.__hf.buildReady["caja"] = document.fonts.load("900 150px Inter").then(() => { drawMark(); render(0); });
+
+      const state = { t: 0 };
+      const tl = gsap.timeline({ paused: true });
+      tl.to(state, { t: 17.5, duration: 17.5, ease: "none", onUpdate: () => render(state.t) }, 0);
+      window.addEventListener("hf-seek", (e) => render(e.detail.time));
+      render(0);
+      window.__timelines["caja"] = tl;
+    })();
+  </script>
+</template>
