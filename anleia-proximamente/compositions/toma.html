@@ -1,0 +1,62 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #07070b; }
+    /* Fondo de la web: grilla fina + luz radial */
+    #toma-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+      background-size: 56px 56px;
+    }
+    #toma-light {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 620px 760px at 50% 45%, rgba(40, 42, 46, 0.9), rgba(7, 7, 11, 0) 100%);
+    }
+    #toma-vig {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 760px 1100px at 50% 48%, rgba(7, 7, 11, 0) 40%, rgba(7, 7, 11, 0.92) 100%);
+    }
+    #cam { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+    #wm {
+      position: absolute; left: 0; top: 0; white-space: nowrap;
+      font-family: "Inter"; font-weight: 900; font-size: 260px; line-height: 1; letter-spacing: -0.02em;
+    }
+    /* Cromo: cada letra con su propia veta, como en la web */
+    .ch {
+      display: inline-block;
+      color: transparent;
+      background-image: linear-gradient(110deg, #5f6166 0%, #d6d7da 20%, #8b8d92 31%, #ffffff 44%, #a4a6ab 55%, #eceef0 70%, #7a7c81 84%, #c9cacd 100%);
+      background-size: 260% 100%;
+      background-position: 100% 0%;
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+  </style>
+  <div id="root" data-composition-id="toma" data-width="1080" data-height="1920">
+    <div id="toma-light"></div>
+    <div id="toma-grid"></div>
+    <div id="toma-vig"></div>
+    <div id="cam" data-layout-allow-overflow>
+      <div id="wm" data-layout-ignore><span class="ch">A</span><span class="ch">N</span><span class="ch">L</span><span class="ch">E</span><span class="ch">I</span><span class="ch">A</span></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // Coordenadas del logo medidas a 260px: ancho 6–962, mayúsculas y 35–223
+    const CY = 1050;
+    const at = (px, py, s, cy = CY) => ({ x: 540 - px * s, y: cy - py * s, scale: s });
+    const full = { x: 504 - 484 * 0.78, y: 760 - 129 * 0.78, scale: 0.78 };
+
+    // Una sola toma: macro que recorre el cromo letra por letra
+    tl.fromTo("#cam", at(40, 90, 4.4), { ...at(760, 125, 3.2), duration: 10.2, ease: "none" }, 0);
+    // La toma se abre hasta el logo completo
+    tl.to("#cam", { ...full, duration: 1.4, ease: "power3.inOut" }, 10.2);
+
+    // La luz recorre el cromo lento durante el macro, y una pasada rápida al revelar
+    tl.fromTo(".ch", { backgroundPosition: "100% 0%" }, { backgroundPosition: "0% 0%", duration: 10.2, ease: "none" }, 0);
+    tl.fromTo(".ch", { backgroundPosition: "100% 0%" },
+      { backgroundPosition: "0% 0%", duration: 0.9, ease: "power2.inOut", stagger: 0.06, immediateRender: false }, 11.5);
+    window.__timelines["toma"] = tl;
+  </script>
+</template>
