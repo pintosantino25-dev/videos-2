@@ -52,12 +52,12 @@
     data-composition-id="marca"
     data-width="1080"
     data-height="1920"
-    data-composition-variables='[{"id":"cta","type":"string","label":"Llamado a la acción","default":"Link en bio"}]'
+    data-composition-variables='[{"id":"cta","type":"string","label":"Frase final","default":"Todo en una."}]'
   >
     <div id="end-iris" data-layout-allow-overflow>
       <img id="end-img" src="assets/img/frente.jpg" alt="" />
       <div id="end-name">Mochila matera</div>
-      <div id="end-cta"><span id="end-cta-t" data-var-text="cta">Link en bio</span></div>
+      <div id="end-cta"><span id="end-cta-t" data-var-text="cta">Todo en una.</span></div>
     </div>
   </div>
   <script>
@@ -74,6 +74,7 @@
       { opacity: 1, scaleX: 1, duration: 0.4, ease: "expo.out" }, 2.05);
     tl.fromTo("#end-cta-t", { opacity: 0, filter: "blur(8px)" },
       { opacity: 1, filter: "blur(0px)", duration: 0.18, ease: "power4.out" }, 2.3);
+    tl.to("#end-img", { scale: 1.58, x: 540 - 469.5 * 1.58, y: 760 - 355 * 1.58, duration: 2.85, ease: "none" }, 1.7);
     window.__timelines["marca"] = tl;
   </script>
 </template>

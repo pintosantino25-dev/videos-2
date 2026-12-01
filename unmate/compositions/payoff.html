@@ -57,6 +57,7 @@
       { opacity: 1, filter: "blur(0px)", duration: 0.15, ease: "power4.out", stagger: 0.08 }, 1.15);
     tl.fromTo("#pay-l2", { opacity: 0, filter: "blur(8px)" },
       { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" }, 1.7);
+    tl.to("#pay-img", { scale: 1.05, duration: 3.85, ease: "none" }, 0.55);
     window.__timelines["payoff"] = tl;
   </script>
 </template>
