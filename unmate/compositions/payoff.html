@@ -1,0 +1,62 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: var(--color-ground, #ffffff);
+    }
+    #pay-amber {
+      position: absolute;
+      inset: 0;
+      background: var(--color-accent, #e2a65a);
+    }
+    /* multiply: el blanco del packshot toma el color del fondo */
+    #pay-img {
+      position: absolute;
+      left: 162px;
+      top: 540px;
+      width: 757px;
+      height: 860px;
+      mix-blend-mode: multiply;
+    }
+    #pay-t {
+      position: absolute;
+      left: 120px;
+      top: 300px;
+      width: 880px;
+      font-family: "Archivo Black";
+      font-size: 92px;
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+      color: var(--color-ink, #111111);
+    }
+    #pay-l1, #pay-l2 {
+      display: block;
+    }
+    .w {
+      display: inline-block;
+    }
+  </style>
+  <div id="root" data-composition-id="payoff" data-width="1080" data-height="1920">
+    <div id="pay-amber"></div>
+    <img id="pay-img" src="assets/img/tres-cuartos.jpg" alt="" />
+    <div id="pay-t">
+      <span id="pay-l1"><span class="w">De</span> <span class="w">la</span> <span class="w">oficina</span></span>
+      <span id="pay-l2">al cerro.</span>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#pay-img", { opacity: 0, scale: 0.94, filter: "blur(12px)" },
+      { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.55, ease: "expo.out" }, 0);
+    // Colour flood: el estudio se vuelve cerro
+    tl.fromTo("#pay-amber", { clipPath: "inset(100% 0% 0% 0%)" },
+      { clipPath: "inset(0% 0% 0% 0%)", duration: 0.55, ease: "power2.inOut" }, 0.85);
+    tl.fromTo("#pay-l1 .w", { opacity: 0, filter: "blur(10px)" },
+      { opacity: 1, filter: "blur(0px)", duration: 0.15, ease: "power4.out", stagger: 0.08 }, 1.15);
+    tl.fromTo("#pay-l2", { opacity: 0, filter: "blur(8px)" },
+      { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" }, 1.7);
+    window.__timelines["payoff"] = tl;
+  </script>
+</template>

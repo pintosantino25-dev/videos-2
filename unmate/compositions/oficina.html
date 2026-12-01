@@ -1,0 +1,55 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #of-stage {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #e9e6e1;
+    }
+    #of-cam {
+      position: absolute;
+      inset: 0;
+    }
+    #of-img {
+      position: absolute;
+      left: -75px;
+      top: 0;
+      width: 1230px;
+      height: 1920px;
+    }
+    #of-t {
+      position: absolute;
+      left: 430px;
+      top: 300px;
+      width: 480px;
+      font-family: "Archivo Black";
+      font-size: 76px;
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+      color: var(--color-ink, #111111);
+    }
+    .w {
+      display: inline-block;
+    }
+  </style>
+  <div id="root" data-composition-id="oficina" data-width="1080" data-height="1920">
+    <div id="of-stage" data-layout-allow-overflow>
+      <div id="of-cam"><img id="of-img" src="assets/img/oficina.jpg" alt="" /></div>
+      <div id="of-t"><span class="w">Y</span> <span class="w">la</span> <span class="w">notebook,</span> <span class="w">aparte.</span></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // Entra desde la derecha, continuando el whip
+    tl.fromTo("#of-stage", { x: 1080, filter: "blur(16px)" }, { x: 0, filter: "blur(0px)", duration: 0.55, ease: "expo.out" }, 0);
+    tl.fromTo("#of-cam", { scale: 1, transformOrigin: "40% 45%" }, { scale: 1.05, duration: 2.95, ease: "none" }, 0);
+    tl.fromTo("#of-t .w", { opacity: 0, color: "#9a9a9a" },
+      { opacity: 1, color: "#111111", duration: 0.2, ease: "power2.out", stagger: 0.09 }, 0.45);
+    window.__timelines["oficina"] = tl;
+  </script>
+</template>

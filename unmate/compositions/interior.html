@@ -1,0 +1,112 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: var(--color-ground, #ffffff);
+    }
+    #int-stage {
+      position: absolute;
+      inset: 0;
+      background: var(--color-ground, #ffffff);
+    }
+    #int-win {
+      position: absolute;
+      left: 0;
+      top: 560px;
+      width: 1080px;
+      height: 1360px;
+      overflow: hidden;
+    }
+    #int-img {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 980px;
+      height: 1280px;
+      transform-origin: 0 0;
+    }
+    .it {
+      position: absolute;
+      left: 120px;
+      top: 300px;
+      width: 860px;
+      color: var(--color-ink, #111111);
+    }
+    .d0 {
+      display: block;
+      font-family: "Archivo Black";
+      font-size: 128px;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+    .d1 {
+      display: block;
+      font-family: "Archivo Black";
+      font-size: 80px;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+    .d2 {
+      display: block;
+      margin-top: 18px;
+      font-family: "Outfit";
+      font-weight: 700;
+      font-size: 60px;
+      line-height: 1.1;
+    }
+    .w {
+      display: inline-block;
+    }
+  </style>
+  <div id="root" data-composition-id="interior" data-width="1080" data-height="1920">
+    <div id="int-stage" data-layout-allow-overflow>
+      <div id="int-win"><img id="int-img" src="assets/img/interior.jpg" alt="" /></div>
+      <div id="int-t1" class="it"><span class="d0"><span class="w">Entra</span> <span class="w">todo.</span></span></div>
+      <div id="int-t2" class="it">
+        <span class="d1">Termo y mate,</span>
+        <span class="d2">cada uno en su lugar.</span>
+      </div>
+      <div id="int-t3" class="it">
+        <span class="d1">La bombilla,</span>
+        <span class="d2">sujeta en la tapa.</span>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const W = 1080, H = 720, FY = 360;
+    // Encuadre: qué rectángulo de la foto (en px originales) llena la ventana
+    const cam = (r) => {
+      const s = Math.min(W / r[2], H / r[3]);
+      return { scale: s, x: W / 2 - (r[0] + r[2] / 2) * s, y: FY - (r[1] + r[3] / 2) * s };
+    };
+    const full = cam([0, 0, 980, 1280]);
+    const termo = cam([150, 290, 640, 500]);
+    const bombilla = cam([330, 110, 480, 380]);
+
+    // La mochila abierta baja desde arriba (sigue la caída de las palabras)
+    tl.fromTo("#int-img",
+      { ...full, y: full.y - 320, opacity: 0, filter: "blur(14px)" },
+      { ...full, opacity: 1, filter: "blur(0px)", duration: 0.6, ease: "expo.out" }, 0.05);
+    tl.fromTo("#int-t1 .w", { opacity: 0, filter: "blur(10px)" },
+      { opacity: 1, filter: "blur(0px)", duration: 0.15, ease: "power4.out", stagger: 0.08 }, 0.45);
+
+    // Punch-in: termo y mate
+    tl.to("#int-t1", { opacity: 0, filter: "blur(8px)", duration: 0.18, ease: "power2.in" }, 1.8);
+    tl.to("#int-img", { ...termo, duration: 0.65, ease: "power2.inOut" }, 1.85);
+    tl.fromTo("#int-t2 .d1", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.18, ease: "power4.out" }, 2.05);
+    tl.fromTo("#int-t2 .d2", { opacity: 0, color: "#bbbbbb" }, { opacity: 1, color: "#111111", duration: 0.25, ease: "power2.out" }, 2.25);
+
+    // Paneo: la bombilla en la tapa
+    tl.to("#int-t2", { opacity: 0, filter: "blur(8px)", duration: 0.18, ease: "power2.in" }, 3.95);
+    tl.to("#int-img", { ...bombilla, duration: 0.7, ease: "power2.inOut" }, 4.0);
+    tl.fromTo("#int-t3 .d1", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.18, ease: "power4.out" }, 4.2);
+    tl.fromTo("#int-t3 .d2", { opacity: 0, color: "#bbbbbb" }, { opacity: 1, color: "#111111", duration: 0.25, ease: "power2.out" }, 4.4);
+
+    // Whip a la izquierda
+    tl.to("#int-stage", { x: -1080, filter: "blur(16px)", duration: 0.38, ease: "power3.in" }, 5.92);
+    window.__timelines["interior"] = tl;
+  </script>
+</template>

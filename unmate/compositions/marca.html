@@ -1,0 +1,79 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #end-iris {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: var(--color-ground, #ffffff);
+    }
+    #end-img {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 935px;
+      height: 1280px;
+      transform-origin: 0 0;
+    }
+    #end-name {
+      position: absolute;
+      left: 120px;
+      top: 560px;
+      font-family: "Outfit";
+      font-weight: 700;
+      font-size: 64px;
+      color: #ffffff;
+    }
+    #end-cta {
+      position: absolute;
+      left: 120px;
+      top: 900px;
+      padding: 28px 44px;
+      border-radius: 14px;
+      background: var(--color-accent, #e2a65a);
+    }
+    #end-cta-t {
+      display: block;
+      font-family: "Archivo Black";
+      font-size: 56px;
+      line-height: 1;
+      color: var(--color-ink, #111111);
+    }
+    .ch {
+      display: inline-block;
+    }
+  </style>
+  <div
+    id="root"
+    data-composition-id="marca"
+    data-width="1080"
+    data-height="1920"
+    data-composition-variables='[{"id":"cta","type":"string","label":"Llamado a la acción","default":"Link en bio"}]'
+  >
+    <div id="end-iris" data-layout-allow-overflow>
+      <img id="end-img" src="assets/img/frente.jpg" alt="" />
+      <div id="end-name">Mochila matera</div>
+      <div id="end-cta"><span id="end-cta-t" data-var-text="cta">Link en bio</span></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // Iris desde la mochila del payoff
+    tl.fromTo("#end-iris", { clipPath: "circle(0% at 50% 60%)" },
+      { clipPath: "circle(100% at 50% 60%)", duration: 0.42, ease: "power2.inOut" }, 0);
+    // Frente completo → push al parche unmate (badge centrado en x=540, y=760)
+    tl.fromTo("#end-img", { scale: 0.86, x: 138, y: 300 },
+      { scale: 1.5, x: 540 - 469.5 * 1.5, y: 760 - 355 * 1.5, duration: 0.95, ease: "power2.inOut" }, 0.75);
+    tl.fromTo("#end-name", { opacity: 0, filter: "blur(8px)" },
+      { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" }, 1.75);
+    tl.fromTo("#end-cta", { opacity: 0, scaleX: 0, transformOrigin: "0% 50%" },
+      { opacity: 1, scaleX: 1, duration: 0.4, ease: "expo.out" }, 2.05);
+    tl.fromTo("#end-cta-t", { opacity: 0, filter: "blur(8px)" },
+      { opacity: 1, filter: "blur(0px)", duration: 0.18, ease: "power4.out" }, 2.3);
+    window.__timelines["marca"] = tl;
+  </script>
+</template>
